@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Send Data to Django</title>
+</head>
+<body>
+  <h2>📝 User Registration</h2>
+
+  <form id="userForm">
+    <input id="name" type="text" placeholder="Name" required /><br><br>
+    <input id="email" type="email" placeholder="Email" required /><br><br>
+    <button type="submit">Submit</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    const form = document.getElementById('userForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const messageP = document.getElementById('message');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const data = {
+        name: nameInput.value,
+        email: emailInput.value
+      };
+
+      fetch('http://localhost:8000/api/register/', {    // 👈 Django endpoint
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Something went wrong!');
+        }
+        return response.json();
+      })
+      .then(result => {
+        messageP.style.color = 'green';
+        messageP.textContent = '✅ Successfully submitted! Server says: ' + JSON.stringify(result);
+        form.reset();
+      })
+      .catch(error => {
+        messageP.style.color = 'red';
+        messageP.textContent = '❌ Error: ' + error.message;
+      });
+    });
+  </script>
+</body>
+</html>
